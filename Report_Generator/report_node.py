@@ -1,7 +1,7 @@
-from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_core.language_models import BaseChatModel
 from state import GraphState
 
-def report_generator_node(state: GraphState, llm: ChatGoogleGenerativeAI):
+def report_generator_node(state: GraphState, llm: BaseChatModel):
     print("***** Running Report Generator Node *****")
     prompt = f"""
     Create a structured report:
@@ -16,6 +16,8 @@ def report_generator_node(state: GraphState, llm: ChatGoogleGenerativeAI):
     - Key Insights
     - Real-world applications
     - Conclusion
+
+    Constraint: The entire report must be strictly less than 200 words. Be direct and avoid fluff.
     """
     try:
         response = llm.invoke(prompt)

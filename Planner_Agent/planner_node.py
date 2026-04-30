@@ -1,17 +1,25 @@
-from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_core.language_models import BaseChatModel
 from state import GraphState
 
-def planner_node(state: GraphState, llm: ChatGoogleGenerativeAI):
+def planner_node(state: GraphState, llm: BaseChatModel):
     print("***** Running Planner Agent *****")
     prompt = f"""
-You are an expert research planner. Based on the user query:
-    
-Query: {state['query']}
+    You are an intelligent AI planner.
 
-Determine if this is a topic needing factual or web-based research or a personal/opinion query.
+    Decide if the query needs web search.
 
-Answer Only true or false
-"""
+    Rules:
+    - Use search for: latest info, news, trends, unknown topics
+    - Skip search for: basic concepts, definitions, common knowledge
+
+    Query: {state['query']}
+
+    Return ONLY:
+    {{
+        "use_search": true/false,
+        "reason": "short explanation"
+    }}
+    """
     try:
         response = llm.invoke(prompt)
         decision = response.content.lower()

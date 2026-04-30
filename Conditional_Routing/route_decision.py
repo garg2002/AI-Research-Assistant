@@ -1,5 +1,5 @@
 def route_decision(state):
     if state["user_search"]:
-        return "search_node"
+        return "enhanced_query"
     else:
-        return "summarize_node"
+        return "direct_node"

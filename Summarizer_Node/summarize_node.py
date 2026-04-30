@@ -1,7 +1,7 @@
-from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_core.language_models import BaseChatModel
 from state import GraphState
 
-def summarize_node(state: GraphState, llm: ChatGoogleGenerativeAI):
+def summarize_node(state: GraphState, llm: BaseChatModel):
     print("***** Running Summarize Node *****")
     content = "\n\n".join(state.get("search_results", []))
     history = "\n".join(state.get("chat_history", []))
@@ -9,14 +9,20 @@ def summarize_node(state: GraphState, llm: ChatGoogleGenerativeAI):
     prompt = f"""
     Previous Conversation:
     {history}
-    
+    Extract high-quality insights:
     Current topic:
     {state['query']}
     
     Documents to Summarize:
     {content}
     
-    Give a clear structured summary.
+    Provide:
+    - Key concepts
+    - Important facts
+    - Real-world relevance
+    - Keep it concise but informative
+
+    Constraint: The entire summary must be strictly less than 200 words. Be direct and avoid fluff.
     """
     try:
         response = llm.invoke(prompt)
