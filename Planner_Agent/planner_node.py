@@ -8,11 +8,20 @@ def planner_node(state: GraphState, llm: BaseChatModel):
 
     Decide if the query needs web search.
 
-    Rules:
-    - Use search for: latest info, news, trends, unknown topics
-    - Skip search for: basic concepts, definitions, common knowledge
-
     Query: {state['query']}
+
+    STRICT RULES:
+    - You MUST decide based on CURRENT year (2027)
+    - Skip search for topics that were stable before 2025
+    - Use search ONLY for: recent events, breaking news, 2025+ trends, future predictions
+    If query contains unknown or invalid entities:
+    - correct it OR ask for clarification
+    
+    If entity is unknown:
+    - correct query OR flag it
+
+    If model name invalid:
+    - Correct it
 
     Return ONLY:
     {{

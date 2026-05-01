@@ -1,83 +1,114 @@
 from dotenv import load_dotenv, find_dotenv
-load_dotenv(find_dotenv())
-
 from langgraph.graph import StateGraph, END
+from langchain_openai import ChatOpenAI
 from langchain_google_genai import ChatGoogleGenerativeAI
-
+from langchain_groq import ChatGroq
 from ddgs import DDGS
 from Query_Enhancer.enhanced_query import enhanced_query
 from Search_Tool_Node.search_node import search_node
-from Summarizer_Node.summarize_node import summarize_node
 from No_Search_Summary.direct_node import direct_node
-from Report_Generator.report_node import report_generator_node
 from Planner_Agent.planner_node import planner_node
 from Conditional_Routing.route_decision import route_decision
-
-
-search_tool = DDGS()
-
+from Writer_Agent.writer_agent import writer_node
+from Critic_Agent.critic_agent import critic_node
+from Research_Agent.research_agent import research_node
 from state import GraphState
-
 import os
 
+load_dotenv(find_dotenv())
+search_tool = DDGS()
+
+
+# ---------------------------
+# LLM Setup
+# ---------------------------
 def get_llm():
     provider = os.getenv("LLM_PROVIDER")
+    
     if provider == "openai":
-        from langchain_openai import ChatOpenAI
-        return ChatOpenAI(model=os.getenv("LLM_MODEL", "gpt-4o-mini"), temperature=0.7)
+        return ChatOpenAI(
+            model=os.getenv("LLM_MODEL", "gpt-4o-mini"),
+            temperature=0.7
+        )
+    elif provider == "groq":
+        return ChatGroq(
+            model=os.getenv("LLM_MODEL", "llama-3.3-70b-versatile"),
+            temperature=0.7
+        )
     else:
-        return ChatGoogleGenerativeAI(model=os.getenv("LLM_MODEL", "gemini-1.5-flash"), temperature=0.7)
+        return ChatGoogleGenerativeAI(
+            model=os.getenv("LLM_MODEL", "gemini-1.5-flash"),
+            temperature=0.7
+        )
 
-# llm object
 llm = get_llm()
 
 #workflow of graph
 graph = StateGraph(GraphState)
 
 #nodes
-graph.add_node('enhanced_query', lambda state: enhanced_query(state, llm))
-graph.add_node('planner_node', lambda state: planner_node(state, llm))
-graph.add_node('search_node', lambda state: search_node(state, search_tool))
-graph.add_node('summarize_node', lambda state: summarize_node(state, llm))
-graph.add_node('direct_node', lambda state: direct_node(state, llm))
-graph.add_node('report_generator_node', lambda state: report_generator_node(state, llm))
+graph.add_node("planner", lambda s: planner_node(s, llm))
+graph.add_node("enhance", lambda s: enhanced_query(s, llm))
+graph.add_node("search", lambda s: search_node(s, search_tool))
+graph.add_node("direct", lambda s: direct_node(s, llm))
+
+graph.add_node("research", lambda s: research_node(s, llm))
+graph.add_node("critic", lambda s: critic_node(s, llm))
+graph.add_node("writer", lambda s: writer_node(s, llm))
 
 #set entry point
-graph.set_entry_point("planner_node")
+graph.set_entry_point("planner")
 
 """
 EXECUTION FLOW:
-1. planner_node          -> Decides the path based on query complexity.
+1. planner (Entry Point)
     /           \
-  (if true)    (if false)
+  (if search)  (if direct)
     /             \
-2a. enhanced_query 2b. direct_node (Skips search for basic facts)
+2a. enhance      2b. direct
     |               |
-3a. search_node     |
-    |               |
-4a. summarize_node  |
-    \             /
-5. report_generator_node  -> Compiles final response.
-6. END                    -> Returns result to user.
+3a. search          |
+    \              /
+     \            /
+      4. research
+           |
+       5. critic
+           |
+       6. writer
+           |
+          END
 """
 
-# edges
-
-#conditional edge
+# ---------------------------
+# Conditional Routing
+# ---------------------------
 graph.add_conditional_edges(
-    'planner_node',
+    "planner",
     route_decision,
     {
-        "enhanced_query": "enhanced_query",
-        "direct_node": "direct_node"
+        "search": "enhance",   # if search needed
+        "direct": "direct"     # if not needed
     }
 )
 
-graph.add_edge('enhanced_query', 'search_node')
-graph.add_edge('search_node', 'summarize_node')
-graph.add_edge('summarize_node', 'report_generator_node')
-graph.add_edge('direct_node', 'report_generator_node')
-graph.add_edge('report_generator_node', END)
+
+# ---------------------------
+# Flow
+# ---------------------------
+
+# Search path
+graph.add_edge("enhance", "search")
+graph.add_edge("search", "research")
+
+# Direct path
+graph.add_edge("direct", "research")
+
+# Multi-agent pipeline
+graph.add_edge("research", "critic")
+graph.add_edge("critic", "writer")
+
+# End
+graph.add_edge("writer", END)
 
 # build
 graph = graph.compile()
@@ -91,5 +122,5 @@ result = graph.invoke({
     "chat_history": []
 })
 
-print("\n=== FINAL RESPONSE ===")
+print("\n\n\n=== FINAL RESPONSE ===")
 print(result["final_response"])
