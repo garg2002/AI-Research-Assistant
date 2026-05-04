@@ -1,0 +1,25 @@
+def enhanced_query(state, llm):
+    print("***** Running Enhanced Query Node *****")
+    
+    prompt = f"""
+    Rewrite the following into a clean, concise search query.
+
+    Query: {state.get('query', '')}
+
+    Rules:
+    - Return ONLY the improved query
+    - No explanation
+    - No bullet points
+    - No formatting
+
+    Output:
+    """
+    try:
+        response = llm.invoke(prompt)
+        enhanced_q = response.content.strip().replace("\n", " ")
+    except Exception as e:
+        print(f"API Error in enhanced_query: {e}")
+        enhanced_q = state.get('query', '')
+        
+    print(f"Enhanced Query -> {enhanced_q}\n")
+    return {"enhanced_query": enhanced_q}

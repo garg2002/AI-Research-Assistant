@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+:root {
+  --chat-bg: #ffffff;
+  --user-msg-bg: #f0f0f0;
+  --user-msg-text: #1f2937;
+  --user-msg-border: rgba(0,0,0,0.05);
+  
+  --inline-code-bg: rgba(109, 40, 217, 0.08);
+  --inline-code-text: rgb(109, 40, 217);
+  --inline-code-border: rgba(109, 40, 217, 0.2);
+  
+  --msg-text: #1f2937;
+  --composer-bg: #f4f4f4;
+
+  --code-bg: #f6f8fa;
+  --code-header-bg: #eaecef;
+  --code-border: rgba(0,0,0,0.1);
+  --code-text: #24292e;
+}
+
+.dark {
+  --chat-bg: #0a0a0a;
+  --user-msg-bg: #2f2f2f;
+  --user-msg-text: #ffffff;
+  --user-msg-border: rgba(255,255,255,0.08);
+  
+  --inline-code-bg: rgba(192, 132, 252, 0.12);
+  --inline-code-text: rgb(192, 132, 252);
+  --inline-code-border: rgba(192, 132, 252, 0.25);
+  
+  --msg-text: #f3f4f6;
+  --composer-bg: #1f1f1f;
+
+  --code-bg: #1e1e1e;
+  --code-header-bg: #252526;
+  --code-border: rgba(255,255,255,0.1);
+  --code-text: #d4d4d4;
+}
+
+@theme {
+  --dark-mode: class;
+}
+
+@variant dark (&:where(.dark, .dark *));

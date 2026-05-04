@@ -1,0 +1,19 @@
+from ddgs import DDGS
+
+def search_node(state, search=None):
+    print("***** Running Search Node *****")
+    if search is None:
+        search = DDGS()
+        
+    error = None 
+    for attempt in range(2):
+        try:
+            result = search.text(state.get("enhanced_query", state.get("query", "")), max_results=5)
+            texts = [t.get('body', '') for t in result] if result else []
+            print(f"Found {len(texts)} results from DuckDuckGo.\n")
+            return {"search_results": texts}
+        except Exception as e:
+            print(f"Search API Error: {e}")
+            error = str(e)
+
+    return {"error": error, "search_results": []}
