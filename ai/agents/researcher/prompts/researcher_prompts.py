@@ -104,15 +104,25 @@ STRICT RULES:
 - Include known qualitative strengths of models even if numbers are unavailable
 - Provide meaningful comparison (not generic terms like "High", "Variable")
 
-Write output in this structure:
+Write output in this structure, ENSURING DOUBLE NEWLINES between every section and paragraph for proper Markdown rendering:
 
-1. Introduction  
-2. Corrected Scope (if needed)  
-3. Key Insights  
-4. Comparison Table  
-5. Real-world Applications  
-6. Addressed Critic Issues  
-7. Conclusion
+1. **Introduction**  
+2. **Corrected Scope** (if needed)  
+3. **Key Insights**  
+4. **Comparison Table**  
+5. **Real-world Applications**  
+6. **Addressed Critic Issues**  
+7. **Conclusion**
 
-Make it professional, clear, and factual.
+STRICT FORMATTING RULES:
+- **EVERY HEADER** (e.g., 1., 2., etc.) MUST be on its own line.
+- **NEVER** start a paragraph on the same line as a header.
+- **CRITICAL**: Every table MUST have a blank line before it. Never start a table immediately after a colon or sentence without a blank line.
+- Use proper Markdown table syntax:
+| Header | Header |
+|---|---|
+| Row | Row |
+- Ensure there is a blank line before and after every table.
+- Ensure there is a blank line between every list item and every paragraph.
+- Make it professional, clear, and factual.
 """

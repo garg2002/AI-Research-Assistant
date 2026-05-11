@@ -1,4 +1,4 @@
-from agents.researcher.prompts.researcher_prompts import WRITER_PROMPT
+from ai.agents.researcher.prompts.researcher_prompts import WRITER_PROMPT
 
 def writer_node(state, llm):
     print("***** Running Writer Agent Node *****")

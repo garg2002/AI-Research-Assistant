@@ -1,5 +1,5 @@
 def direct_node(state, llm):
-    print("***** Running Direct Summary Node *****")
+    print("***** Running Direct Research Node *****")
     prompt = f"""
 
     Extract clearly:
@@ -15,10 +15,10 @@ def direct_node(state, llm):
     """
     try:
         response = llm.invoke(prompt)
-        summary = response.content
-        print(f"Summary generated ({len(summary)} chars).\n")
+        research_notes = response.content
+        print(f"Direct research notes generated ({len(research_notes)} chars).\n")
     except Exception as e:
         print(f"Summary API Error: {e}")
-        return {"error": str(e), "summary": ""}
+        return {"error": str(e), "research_notes": ""}
     
-    return {"summary": summary}
+    return {"research_notes": research_notes}

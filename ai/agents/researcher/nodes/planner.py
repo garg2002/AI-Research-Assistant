@@ -1,4 +1,4 @@
-from agents.researcher.prompts.researcher_prompts import PLANNER_PROMPT
+from ai.agents.researcher.prompts.researcher_prompts import PLANNER_PROMPT
 
 def planner_node(state, llm):
     print("***** Running Planner Agent *****")

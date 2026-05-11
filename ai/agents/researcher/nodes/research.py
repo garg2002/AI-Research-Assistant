@@ -1,7 +1,10 @@
-from agents.researcher.prompts.researcher_prompts import RESEARCHER_PROMPT
+from ai.agents.researcher.prompts.researcher_prompts import RESEARCHER_PROMPT
 
 def research_node(state, llm):
     print("***** Running Research Agent Node *****")
+    if not state.get("user_search") and state.get("research_notes"):
+        return {"research_notes": state.get("research_notes", "")}
+
     content = "\n".join(state.get('search_results', []))
     prompt = RESEARCHER_PROMPT.format(
         enhanced_query=state.get('enhanced_query', ''),

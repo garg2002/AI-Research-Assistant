@@ -1,9 +1,14 @@
-from ddgs import DDGS
-
 def search_node(state, search=None):
     print("***** Running Search Node *****")
     if search is None:
-        search = DDGS()
+        try:
+            from ddgs import DDGS
+
+            search = DDGS()
+        except ImportError as exc:
+            message = "Search dependency 'ddgs' is not installed. Run `pip install -r requirements.txt`."
+            print(message)
+            return {"error": str(exc), "search_results": []}
         
     error = None 
     for attempt in range(2):

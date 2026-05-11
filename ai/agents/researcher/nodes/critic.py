@@ -1,4 +1,4 @@
-from agents.researcher.prompts.researcher_prompts import CRITIC_PROMPT
+from ai.agents.researcher.prompts.researcher_prompts import CRITIC_PROMPT
 
 def critic_node(state, llm):
     print("***** Running Critic Agent Node *****")

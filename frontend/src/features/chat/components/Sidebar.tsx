@@ -7,6 +7,8 @@ import {
   BrainIcon,
   PanelLeftIcon
 } from "lucide-react";
+import { ThreadListPrimitive } from "@assistant-ui/react";
+
 
 interface SidebarProps {
   isOpen: boolean;
@@ -99,25 +101,31 @@ export const Sidebar = ({ isOpen, onToggle }: SidebarProps) => {
             </button>
           )}
 
-          {/* Recent History */}
+          {/* Recent History / Thread List */}
           <div className={`flex flex-col mt-1 w-full overflow-hidden flex-shrink-0 ${isOpen ? "" : "items-center"}`}>
             {isOpen && <div className="text-[10px] text-gray-400 dark:text-gray-500 font-bold uppercase tracking-wider px-2 mb-1 select-none whitespace-nowrap overflow-hidden flex-shrink-0">Recent History</div>}
-            {isOpen ? (
-              <div className="flex flex-col border border-gray-200 dark:border-white/10 rounded-xl overflow-hidden mt-1 p-1 select-none flex-shrink-0">
-                <div className="flex items-center gap-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-black/5 dark:hover:bg-white/5 rounded-lg px-3 py-2 cursor-pointer transition select-none w-full outline-none focus:outline-none ring-0 focus:ring-0 border border-transparent flex-shrink-0">
-                  <MessageSquareIcon className="w-4 h-4 text-gray-500 dark:text-gray-400 flex-shrink-0" />
-                  <span className="truncate whitespace-nowrap overflow-hidden">New Research</span>
-                </div>
-              </div>
-            ) : (
-              <button 
-                onClick={onToggle}
-                className="flex items-center justify-center w-10 h-10 hover:bg-black/5 dark:hover:bg-white/5 text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white rounded-xl transition cursor-pointer select-none group outline-none focus:outline-none ring-0 focus:ring-0 mt-1 flex-shrink-0"
-                title="Recent Threads"
-              >
-                <MessageSquareIcon className="w-[18px] h-[18px] group-hover:scale-105 transition duration-150" />
-              </button>
-            )}
+            
+            <div className="flex flex-col gap-1 mt-1 p-1 select-none flex-shrink-0 overflow-y-auto max-h-[40vh]">
+              <ThreadListPrimitive.Root className="flex flex-col gap-1">
+                <ThreadListPrimitive.Items>
+                  {({ threadListItem }) => (
+                    <div 
+                      key={threadListItem.id} 
+                      className="flex items-center gap-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-black/5 dark:hover:bg-white/5 rounded-lg px-3 py-2 cursor-pointer transition select-none w-full outline-none group"
+                    >
+                      <MessageSquareIcon className="w-4 h-4 text-gray-500 dark:text-gray-400 flex-shrink-0" />
+                      {isOpen && (
+                        <div className="flex flex-1 items-center justify-between min-w-0">
+                          <span className="truncate whitespace-nowrap overflow-hidden">
+                            {threadListItem.title || "New Research"}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </ThreadListPrimitive.Items>
+              </ThreadListPrimitive.Root>
+            </div>
           </div>
         </div>
 
